@@ -11,15 +11,17 @@ from docanomaly.inference import DocumentAnomalyClassifier
 class _FakeDls:
     vocab = ["anomalous", "valid"]
 
+    def test_dl(self, items, **kwargs):
+        return items
+
 
 class _FakeLearner:
     def __init__(self):
         self.dls = _FakeDls()
 
-    def predict(self, image):
+    def get_preds(self, dl):
         # pretend the model is confident this document is anomalous (index 0)
-        probs = np.array([0.87, 0.13])
-        return "anomalous", 0, probs
+        return np.array([[0.87, 0.13]]), None
 
 
 @pytest.fixture

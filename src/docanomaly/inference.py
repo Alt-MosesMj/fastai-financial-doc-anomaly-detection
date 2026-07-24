@@ -53,12 +53,20 @@ class DocumentAnomalyClassifier:
             self.learn = load_learner(self.model_path)
 
     def predict(self, image: Image.Image) -> Prediction:
+        # Uses get_preds via a single-item test_dl rather than Learner.predict(): the latter
+        # reliably crashes the process (no traceback, native exit) on CPU with this fastai/torch
+        # build, while get_preds -- the same path evaluate.py uses -- works correctly.
         image = image.convert("RGB")
-        label, label_idx, probs = self.learn.predict(image)
+        # num_workers=0: single-item inference gains nothing from multiprocess data loading, and
+        # worker processes need /dev/shm that's small-by-default in Docker (crashes otherwise).
+        dl = self.learn.dls.test_dl([image], num_workers=0)
+        probs_batch, _ = self.learn.get_preds(dl=dl)
+        probs = probs_batch[0]
         vocab = list(self.learn.dls.vocab)
+        label_idx = int(probs.argmax())
         probabilities = {cls: float(probs[i]) for i, cls in enumerate(vocab)}
         return Prediction(
-            label=str(label),
+            label=vocab[label_idx],
             confidence=float(probs[label_idx]),
             probabilities=probabilities,
         )

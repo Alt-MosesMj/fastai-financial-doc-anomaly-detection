@@ -1,8 +1,7 @@
 .PHONY: install dataset smoke-dataset train smoke-train evaluate test lint serve docker-build docker-run
 
 install:
-	pip install -r requirements-dev.txt
-	pip install -e .
+	pip install -e ".[dev]"
 
 dataset:
 	python -m docanomaly.data.build_dataset
