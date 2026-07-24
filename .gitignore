@@ -216,3 +216,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific: dataset artifacts, trained models, generated reports
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
+!models/README.md
+reports/*
+!reports/.gitkeep
+*.pkl
+*.pth
+
+# Kaggle API credentials
+kaggle.json
+

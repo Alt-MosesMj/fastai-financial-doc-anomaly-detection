@@ -1,0 +1,22 @@
+fastai>=2.7.14
+# Pinned: newer fastcore (1.14+, 2.x) broke APIs fastai 2.8.7 depends on (L.starmap missing,
+# fastcore.basics.L removed in 2.x) and pulled in fastprogress -> fasthtml -> fastcore>=2.0.4,
+# which is itself broken (fasthtml's flexicache doesn't match its own fastcore requirement).
+# 1.13.10 is the newest version confirmed compatible with fastai 2.8.7.
+fastcore==1.13.10
+fastprogress==1.1.5
+ipython
+torch>=2.2
+torchvision>=0.17
+opencv-python-headless>=4.9
+pillow>=10.2
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+matplotlib>=3.8
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+pydantic>=2.6
+pydantic-settings>=2.2
+kagglehub>=0.2
