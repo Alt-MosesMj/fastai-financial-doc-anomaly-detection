@@ -13,6 +13,8 @@ POST /predict  (scanned document image)
 
 Manual review of scanned financial documents (expense receipts, invoices) doesn't scale — every document gets eyeballed regardless of how likely it is to actually be a problem. This project trains a CNN to triage: documents the model is confident are clean skip manual review; documents that look tampered, corrupted, or structurally abnormal get routed to a human. It's the standard "automate the easy 80%" pattern applied to document ops.
 
+**Docs:** [`docs/approach.md`](docs/approach.md) (why this problem was framed this way, model choice rationale) · [`docs/architecture.md`](docs/architecture.md) (system diagrams) · [`docs/learnings.md`](docs/learnings.md) (real bugs hit getting this running across local/Kaggle/Docker, and why)
+
 ## Dataset & methodology
 
 There is no public dataset of real fraudulent financial documents — for the obvious reason that organizations don't publish their fraud cases. So the dataset is built the way document-forensics research actually does it ([DocTamper](https://arxiv.org/abs/2311.03650), [MixTamper](https://arxiv.org/abs/2308.03848)-style pipelines): take real scanned documents, and synthetically manufacture the anomalous class with controlled tampering operations. This keeps the dataset fully reproducible and license-clean, while still exercising the visual artifacts an anomaly-detection model actually needs to learn.

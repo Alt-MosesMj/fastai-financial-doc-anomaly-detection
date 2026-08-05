@@ -5,23 +5,26 @@ description = "Fine-tuned FastAI computer vision pipeline for classifying scanne
 requires-python = ">=3.10"
 readme = "README.md"
 dependencies = [
-    "fastai>=2.7.14",
-    # Pinned: newer fastcore (1.14+, 2.x) broke APIs fastai 2.8.7 depends on (L.starmap missing,
-    # fastcore.basics.L removed in 2.x) and pulled in fastprogress -> fasthtml -> fastcore>=2.0.4,
-    # which is itself broken (fasthtml's flexicache doesn't match its own fastcore requirement).
-    # 1.13.10 is the newest version confirmed compatible with fastai 2.8.7. These MUST stay pinned
-    # here (not just requirements.txt) because `pip install git+...` (used by the Kaggle training
-    # notebook) only reads pyproject.toml -- a version skew between the environment that trains
-    # (exports/pickles) the model and the one that serves it corrupts fasttransform's internal
-    # dispatch state and segfaults deep in native code on the very first inference call.
+    # EXACT pins for the whole fastai/torch/image stack, not just fastai itself. These MUST stay
+    # pinned here (not just requirements.txt) because `pip install git+...` (used by the Kaggle
+    # training notebook) only reads pyproject.toml -- and a version skew *anywhere* in this stack
+    # between the environment that trains (pickles) the model and the one that serves it corrupts
+    # fasttransform/plum-dispatch's internal type-dispatch state and segfaults deep in native code
+    # on the very first inference call. Pinning only fastcore+fastprogress (an earlier attempt)
+    # was NOT enough -- plum-dispatch (fasttransform's actual dispatch engine, easy to miss since
+    # its name doesn't mention fastai) and torch/torchvision/pillow/numpy all touch the pickled
+    # Transform/PILImage state too. See docs/learnings.md for the full debugging story.
+    "fastai==2.8.7",
     "fastcore==1.13.10",
     "fastprogress==1.1.5",
+    "fasttransform==0.0.2",
+    "plum-dispatch==2.9.0",
+    "torch==2.13.0",
+    "torchvision==0.28.0",
+    "pillow==12.3.0",
+    "numpy==2.4.6",
     "ipython",
-    "torch>=2.2",
-    "torchvision>=0.17",
     "opencv-python-headless>=4.9",
-    "pillow>=10.2",
-    "numpy>=1.26",
     "pandas>=2.2",
     "scikit-learn>=1.4",
     "matplotlib>=3.8",
